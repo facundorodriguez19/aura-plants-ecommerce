@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Droplets, Sun, Thermometer, Leaf, Palette, Info, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useCart } from '../context/CartContext';
 
 const PlantModal = ({ plant, isOpen, onClose }) => {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const { addToCart } = useCart();
 
   if (!plant) return null;
 
@@ -20,7 +22,7 @@ const PlantModal = ({ plant, isOpen, onClose }) => {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 mb:p-8">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 sm:p-6 mb:p-8">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -47,7 +49,7 @@ const PlantModal = ({ plant, isOpen, onClose }) => {
 
             {/* Left Col - Visual / Gallery */}
             <div 
-              className="w-full md:w-1/2 bg-sand/30 flex flex-col relative overflow-hidden min-h-[250px] sm:min-h-[350px] md:min-h-full shrink-0 border-b md:border-b-0 md:border-r border-sand/30" 
+              className="w-full md:w-1/2 bg-sand/30 flex flex-col relative overflow-hidden h-[35vh] sm:h-[40vh] md:h-auto min-h-[220px] md:min-h-full shrink-0 border-b md:border-b-0 md:border-r border-sand/30" 
               style={{ backgroundColor: `${plant.color}10` }}
             >
               <div className="flex-grow relative overflow-hidden group">
@@ -128,8 +130,10 @@ const PlantModal = ({ plant, isOpen, onClose }) => {
             </div>
 
             {/* Details (Right Side) */}
-            <div className="w-full md:w-1/2 p-6 md:p-10 overflow-y-auto flex flex-col justify-between text-left">
-              <div>
+            <div className="w-full md:w-1/2 flex flex-col flex-1 min-h-0 md:min-h-full">
+              
+              {/* Scrollable Content */}
+              <div className="flex-1 p-6 md:p-10 overflow-y-auto text-left flex flex-col">
                 <div className="mb-6">
                     <span className="text-copper font-sans text-[11px] font-bold uppercase tracking-[0.3em] mb-4 block">Detalles de Especie</span>
                     <h2 className="text-4xl md:text-5xl font-display font-medium text-dark mb-4 text-left leading-[1.1]">
@@ -141,7 +145,7 @@ const PlantModal = ({ plant, isOpen, onClose }) => {
                     </div>
                 </div>
 
-                <div className="space-y-10 mb-10">
+                <div className="space-y-10 mb-6">
                     <p className="text-muted leading-relaxed font-sans italic text-lg border-l-2 border-copper/20 pl-6 py-2">
                         "{plant.description}"
                     </p>
@@ -200,9 +204,16 @@ const PlantModal = ({ plant, isOpen, onClose }) => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-6 border-t border-sand mt-auto">
+              {/* Sticky Footer for CTA */}
+              <div className="p-6 md:p-10 pt-5 md:pt-6 border-t border-sand bg-cream shrink-0 flex items-center justify-between">
                 <span className="text-2xl font-display text-dark">${plant.price}</span>
-                <button className="bg-dark text-cream px-8 py-3 font-sans font-bold text-[10px] uppercase tracking-[0.2em] hover:bg-copper transition-all shadow-lg transform hover:-translate-y-0.5">
+                <button 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    addToCart(plant);
+                  }}
+                  className="bg-dark text-cream px-8 py-3 font-sans font-bold text-[10px] uppercase tracking-[0.2em] hover:bg-copper transition-all shadow-lg transform hover:-translate-y-0.5"
+                >
                   Agregar al Carrito
                 </button>
               </div>
